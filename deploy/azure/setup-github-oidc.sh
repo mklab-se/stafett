@@ -106,23 +106,37 @@ CLIENT_ID="$(az identity show --resource-group "$RESOURCE_GROUP" --name "$IDENTI
 PRINCIPAL_ID="$(az identity show --resource-group "$RESOURCE_GROUP" --name "$IDENTITY_NAME" --query principalId -o tsv)"
 IDENTITY_ID="$(az identity show --resource-group "$RESOURCE_GROUP" --name "$IDENTITY_NAME" --query id -o tsv)"
 
-log "Federated credential '$FEDERATED_CRED_NAME'"
-if az identity federated-credential show \
-    --resource-group "$RESOURCE_GROUP" \
-    --identity-name "$IDENTITY_NAME" \
-    --name "$FEDERATED_CRED_NAME" &>/dev/null; then
-  log "  already exists"
-else
-  az identity federated-credential create \
-    --resource-group "$RESOURCE_GROUP" \
-    --identity-name "$IDENTITY_NAME" \
-    --name "$FEDERATED_CRED_NAME" \
-    --issuer "$GITHUB_ISSUER" \
-    --subject "$GITHUB_SUBJECT" \
-    --audiences "$GITHUB_AUDIENCE" \
-    >/dev/null
-  log "  created (subject: $GITHUB_SUBJECT)"
-fi
+# GitHub presents one of two subject formats: by name
+# (repo:owner/name:...) for older repositories, or by immutable ids
+# (repo:owner@<owner id>/name@<repo id>:...) for newer ones. Trust both.
+OWNER="${REPO%%/*}"
+NAME="${REPO##*/}"
+OWNER_ID="$(gh api "users/$OWNER" -q .id)"
+REPO_ID="$(gh api "repos/$REPO" -q .id)"
+GITHUB_SUBJECT_IDS="repo:${OWNER}@${OWNER_ID}/${NAME}@${REPO_ID}:environment:${GITHUB_ENVIRONMENT}"
+
+ensure_federated_credential() {
+  local name="$1" subject="$2"
+  log "Federated credential '$name'"
+  if az identity federated-credential show \
+      --resource-group "$RESOURCE_GROUP" \
+      --identity-name "$IDENTITY_NAME" \
+      --name "$name" &>/dev/null; then
+    log "  already exists"
+  else
+    az identity federated-credential create \
+      --resource-group "$RESOURCE_GROUP" \
+      --identity-name "$IDENTITY_NAME" \
+      --name "$name" \
+      --issuer "$GITHUB_ISSUER" \
+      --subject "$subject" \
+      --audiences "$GITHUB_AUDIENCE" \
+      >/dev/null
+    log "  created (subject: $subject)"
+  fi
+}
+ensure_federated_credential "$FEDERATED_CRED_NAME" "$GITHUB_SUBJECT"
+ensure_federated_credential "${FEDERATED_CRED_NAME}-ids" "$GITHUB_SUBJECT_IDS"
 
 log "GitHub environment '$GITHUB_ENVIRONMENT'"
 # Deploys only from main or a v* tag: the environment is what the Azure
@@ -260,7 +274,7 @@ Done.
   Principal ID    : $PRINCIPAL_ID
   Tenant ID       : $TENANT_ID
   Subscription ID : $SUBSCRIPTION_ID
-  Federated cred  : $FEDERATED_CRED_NAME ($GITHUB_SUBJECT)
+  Federated cred  : $FEDERATED_CRED_NAME ($GITHUB_SUBJECT), ${FEDERATED_CRED_NAME}-ids ($GITHUB_SUBJECT_IDS)
   Roles           : Contributor (unconditioned), Role Based Access Control
                     Administrator (conditioned: AcrPull, Key Vault Secrets
                     Officer, Storage Blob Data Contributor, to the server's
