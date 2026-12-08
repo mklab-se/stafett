@@ -1,22 +1,22 @@
 [package]
-name = "rusty-tmpl"
+name = "stafett"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
-description = "A template for building Rust command-line tools"
+description = "Shared memory for all your AI harnesses: one memory that Claude, ChatGPT, Gemini and Copilot can all read and write"
 readme = "../../README.md"
-keywords = ["cli", "template", "starter", "scaffold"]
-categories = ["command-line-utilities"]
+keywords = ["ai", "memory", "mcp", "agents", "llm"]
+categories = ["command-line-utilities", "development-tools"]
 
 [[bin]]
-name = "rusty-tmpl"
+name = "stafett"
 path = "src/main.rs"
 
 [dependencies]
-rusty-tmpl-core.workspace = true
+stafett-core.workspace = true
 ailloy.workspace = true
 clap.workspace = true
 clap_complete.workspace = true
@@ -32,8 +32,8 @@ semver.workspace = true
 chrono.workspace = true
 
 [package.metadata.binstall]
-pkg-url = "{ repo }/releases/download/v{ version }/rusty-tmpl-v{ version }-{ target }.{ archive-format }"
-bin-dir = "rusty-tmpl{ binary-ext }"
+pkg-url = "{ repo }/releases/download/v{ version }/stafett-v{ version }-{ target }.{ archive-format }"
+bin-dir = "stafett{ binary-ext }"
 pkg-fmt = "tgz"
 
 [package.metadata.binstall.overrides.x86_64-pc-windows-msvc]

@@ -2165,37 +2165,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
-name = "rusty-tmpl"
-version = "0.1.0"
-dependencies = [
- "ailloy",
- "anyhow",
- "chrono",
- "clap",
- "clap_complete",
- "colored",
- "reqwest",
- "rusty-tmpl-core",
- "semver",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "rusty-tmpl-core"
-version = "0.1.0"
-dependencies = [
- "dirs",
- "serde",
- "serde_norway",
- "tempfile",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "ryu"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2429,6 +2398,37 @@ dependencies = [
  "libc",
  "psm",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "stafett"
+version = "0.0.1"
+dependencies = [
+ "ailloy",
+ "anyhow",
+ "chrono",
+ "clap",
+ "clap_complete",
+ "colored",
+ "reqwest",
+ "semver",
+ "serde",
+ "serde_json",
+ "stafett-core",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "stafett-core"
+version = "0.0.1"
+dependencies = [
+ "dirs",
+ "serde",
+ "serde_norway",
+ "tempfile",
+ "thiserror 2.0.21",
 ]
 
 [[package]]
