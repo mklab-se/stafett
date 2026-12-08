@@ -91,7 +91,14 @@ impl<S: EngineSource> ServerHandler for StafettServer<S> {
         let args = request.arguments.map(Value::Object).unwrap_or(Value::Null);
         let result = match self.source.engine(&context).await {
             Ok(engine) => match engine.run(&name, args).await {
-                Ok(text) => CallToolResult::success(vec![ContentBlock::text(text)]),
+                Ok(text) => {
+                    // After a change, the curator may tidy everything up in
+                    // the background; the caller does not wait for it.
+                    if matches!(name.as_str(), "remember" | "forget") {
+                        tokio::spawn(ops::reorganize_if_due(engine.clone()));
+                    }
+                    CallToolResult::success(vec![ContentBlock::text(text)])
+                }
                 Err(e) => CallToolResult::error(vec![ContentBlock::text(format!("Error: {e}"))]),
             },
             Err(msg) => CallToolResult::error(vec![ContentBlock::text(msg)]),

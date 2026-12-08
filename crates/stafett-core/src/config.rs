@@ -1,9 +1,5 @@
-//! Tool configuration.
-//!
-//! A minimal, reusable starting point: a YAML config stored in the platform
-//! config directory (`~/.config/stafett/config.yaml` on Linux/macOS). No
-//! command uses it yet; it's here so a new tool has somewhere obvious to grow
-//! its settings. Add fields to [`Config`] and they round-trip automatically.
+//! The CLI's configuration: `~/.config/stafett/config.yaml` on Linux and
+//! macOS. Every field is optional.
 
 use std::path::PathBuf;
 
@@ -15,8 +11,18 @@ use crate::error::{Error, Result};
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
-    /// Example setting. Replace with your tool's real configuration.
-    pub example: Option<String>,
+    /// The Ailloy node that routes intents to memories (default
+    /// `microsoft-foundry/Decision-1.1`, else the `eval` default).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub router_node: Option<String>,
+    /// The Ailloy node that curates memories (default
+    /// `microsoft-foundry/gpt-6.2-sol`, else the `chat` default).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub curator_node: Option<String>,
+    /// Where local memories live (default: the data directory, see
+    /// [`crate::paths::memory_dir`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub memory_dir: Option<PathBuf>,
 }
 
 impl Config {
@@ -55,37 +61,21 @@ mod tests {
     #[test]
     fn round_trips_through_yaml() {
         let cfg = Config {
-            example: Some("hello".to_string()),
+            router_node: Some("r".into()),
+            curator_node: None,
+            memory_dir: Some(PathBuf::from("/m")),
         };
         let yaml = serde_norway::to_string(&cfg).unwrap();
+        assert_eq!(yaml, "router_node: r\nmemory_dir: /m\n");
         let parsed: Config = serde_norway::from_str(&yaml).unwrap();
-        assert_eq!(parsed.example.as_deref(), Some("hello"));
-    }
-
-    #[test]
-    fn serialized_output_is_stable() {
-        // Pins the exact bytes `save` writes, so a YAML library change cannot
-        // silently alter existing config files.
-        let set = Config {
-            example: Some("hello".to_string()),
-        };
-        assert_eq!(serde_norway::to_string(&set).unwrap(), "example: hello\n");
-        let tricky = Config {
-            example: Some("a: b\nline two".to_string()),
-        };
-        assert_eq!(
-            serde_norway::to_string(&tricky).unwrap(),
-            "example: |-\n  a: b\n  line two\n"
-        );
-        assert_eq!(
-            serde_norway::to_string(&Config::default()).unwrap(),
-            "example: null\n"
-        );
+        assert_eq!(parsed.router_node.as_deref(), Some("r"));
+        assert_eq!(parsed.memory_dir, Some(PathBuf::from("/m")));
     }
 
     #[test]
     fn empty_yaml_uses_defaults() {
         let parsed: Config = serde_norway::from_str("{}").unwrap();
-        assert!(parsed.example.is_none());
+        assert!(parsed.router_node.is_none() && parsed.memory_dir.is_none());
+        assert_eq!(serde_norway::to_string(&Config::default()).unwrap(), "{}\n");
     }
 }

@@ -17,9 +17,9 @@ use ailloy::config_tui;
 
 use crate::cli::AiCommands;
 
-/// The capabilities this tool needs from Ailloy. A bare CLI just needs `chat`;
-/// add more (e.g. `"image"`) as your tool grows.
-const CAPABILITIES: &[&str] = &["chat"];
+/// What Stafett uses: `eval` routes intents to memories (a decision model),
+/// `chat` curates them.
+const CAPABILITIES: &[&str] = &["eval", "chat"];
 
 pub async fn run(cmd: Option<AiCommands>) -> Result<()> {
     match cmd {
@@ -36,7 +36,6 @@ pub async fn run(cmd: Option<AiCommands>) -> Result<()> {
 }
 
 /// Whether AI features are active (configured via ailloy + enabled for this tool).
-#[allow(dead_code)]
 pub fn is_ai_active() -> bool {
     config_tui::is_ai_active("stafett")
 }

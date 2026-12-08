@@ -43,6 +43,34 @@ pub fn cache_dir() -> Option<PathBuf> {
     dirs::cache_dir().map(|d| d.join(TOOL))
 }
 
+/// Where the CLI keeps memories: `STAFETT_MEMORY_DIR` when set, else
+/// `$XDG_DATA_HOME/stafett/memories` (default `~/.local/share/stafett/memories`;
+/// `%APPDATA%\stafett\memories` on Windows).
+pub fn memory_dir() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("STAFETT_MEMORY_DIR").map(PathBuf::from)
+        && dir.is_absolute()
+    {
+        return Some(dir);
+    }
+    data_dir().map(|d| d.join("memories"))
+}
+
+/// The tool's data directory.
+#[cfg(not(windows))]
+pub fn data_dir() -> Option<PathBuf> {
+    xdg_dir(
+        std::env::var_os("XDG_DATA_HOME"),
+        dirs::home_dir(),
+        ".local/share",
+    )
+}
+
+/// The tool's data directory: `%APPDATA%\<tool>`.
+#[cfg(windows)]
+pub fn data_dir() -> Option<PathBuf> {
+    dirs::data_dir().map(|d| d.join(TOOL))
+}
+
 /// `$XDG_*_HOME/<tool>` when that variable is an absolute path, else
 /// `~/<fallback>/<tool>`.
 #[cfg(not(windows))]

@@ -10,7 +10,6 @@ description = "The memory model behind stafett: skill-format memory files, secre
 
 [dependencies]
 serde.workspace = true
-serde_json.workspace = true
 serde_norway.workspace = true
 thiserror.workspace = true
 dirs.workspace = true
