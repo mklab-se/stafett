@@ -19,6 +19,8 @@ pub struct Ai {
     pub router: Option<Arc<ailloy::Client>>,
     /// Answers chat; asked for JSON plans.
     pub curator: Option<Arc<ailloy::Client>>,
+    /// Which nodes they are, for logs and `describe`.
+    names: [Option<String>; 2],
 }
 
 impl std::fmt::Debug for Ai {
@@ -41,9 +43,12 @@ impl Ai {
     /// present, else the config's `eval` and `chat` defaults (with their
     /// fallbacks).
     pub fn from_config(config: &Config, router: Option<&str>, curator: Option<&str>) -> Self {
+        let (router, router_name) = pick(config, router.unwrap_or(ROUTER_NODE), "eval");
+        let (curator, curator_name) = pick(config, curator.unwrap_or(CURATOR_NODE), "chat");
         Self {
-            router: pick(config, router.unwrap_or(ROUTER_NODE), "eval"),
-            curator: pick(config, curator.unwrap_or(CURATOR_NODE), "chat"),
+            router,
+            curator,
+            names: [router_name, curator_name],
         }
     }
 
@@ -60,31 +65,30 @@ impl Ai {
     }
 
     pub fn describe(&self) -> String {
-        let name = |c: &Option<Arc<ailloy::Client>>| {
-            c.as_ref()
-                .map(|c| c.node_ids().join(" then "))
-                .unwrap_or_else(|| "none (keyword fallback)".into())
+        let name = |c: &Option<Arc<ailloy::Client>>, n: &Option<String>, none: &str| match c {
+            None => none.to_string(),
+            Some(c) => n.clone().unwrap_or_else(|| c.node_ids().join(" then ")),
         };
         format!(
             "router: {}; curator: {}",
-            name(&self.router),
-            name(&self.curator)
+            name(&self.router, &self.names[0], "none (keyword fallback)"),
+            name(&self.curator, &self.names[1], "none (plain appending)")
         )
     }
 }
 
-fn pick(config: &Config, node: &str, cap: &str) -> Option<Arc<ailloy::Client>> {
+fn pick(config: &Config, node: &str, cap: &str) -> (Option<Arc<ailloy::Client>>, Option<String>) {
     if let Some((_, n)) = config.get_node(node) {
         match ailloy::Client::from_node(n) {
-            Ok(c) => return Some(Arc::new(c)),
+            Ok(c) => return (Some(Arc::new(c)), Some(node.to_string())),
             Err(e) => tracing::warn!(node, error = %e, "AI node could not be set up"),
         }
     }
     match ailloy::Client::for_capability_in(config, cap) {
-        Ok(c) => Some(Arc::new(c)),
+        Ok(c) => (Some(Arc::new(c)), Some(format!("the {cap} default"))),
         Err(e) => {
             tracing::debug!(cap, error = %e, "no AI for this capability");
-            None
+            (None, None)
         }
     }
 }

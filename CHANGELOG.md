@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
 ### Added
 
 - The shared memory. Seven operations for any harness (`checkin`, `recall`, `remember`, `forget`,
@@ -33,5 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   It ships the plumbing only: the `ai` command (Ailloy), shell completions, the update checker
   (`STAFETT_NO_UPDATE_CHECK` turns it off) and the banner. The shared memory service is coming.
 
-[Unreleased]: https://github.com/mklab-se/stafett/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/mklab-se/stafett/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/mklab-se/stafett/compare/v0.0.1...v0.1.0
 [0.0.1]: https://github.com/mklab-se/stafett/releases/tag/v0.0.1

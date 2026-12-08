@@ -41,7 +41,7 @@ $ARGUMENTS must be one of: `major`, `minor`, `patch`. If empty or invalid, stop 
 ### 4. Bump version numbers
 
 - Update `version` in the root `Cargo.toml` `[workspace.package]` section
-- Update internal crate dependency versions (`stafett-core`) in the root `Cargo.toml`
+- Update internal crate dependency versions (`stafett-core`, `stafett-engine`) in the root `Cargo.toml`
   `[workspace.dependencies]` section; they use `version = "X.Y.Z"` format
 
 ### 5. Update documentation

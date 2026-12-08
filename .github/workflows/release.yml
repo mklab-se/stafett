@@ -324,8 +324,10 @@ jobs:
   deploy:
     name: Deploy MCP
     needs: [ci, image]
+    # Skipped until deploy/azure/setup-github-oidc.sh has set the Azure
+    # variables; until then deploy by hand with deploy/azure/deploy.sh.
     if: >-
-      always() && github.repository == 'mklab-se/stafett' &&
+      always() && github.repository == 'mklab-se/stafett' && vars.AZURE_CLIENT_ID != '' &&
       needs.ci.result == 'success' &&
       (needs.image.result == 'success' || needs.image.result == 'skipped')
     runs-on: ubuntu-latest

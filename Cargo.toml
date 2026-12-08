@@ -10,7 +10,7 @@ members = [
 default-members = ["crates/stafett"]
 
 [workspace.package]
-version = "0.0.1"
+version = "0.1.0"
 edition = "2024"
 authors = ["Kristofer Liljeblad <kristofer@mklab.se>"]
 license = "MIT"
@@ -19,8 +19,8 @@ rust-version = "1.88"
 
 [workspace.dependencies]
 # Internal crates
-stafett-core = { version = "0.0.1", path = "crates/stafett-core" }
-stafett-engine = { version = "0.0.1", path = "crates/stafett-engine" }
+stafett-core = { version = "0.1.0", path = "crates/stafett-core" }
+stafett-engine = { version = "0.1.0", path = "crates/stafett-engine" }
 
 # CLI
 clap = { version = "4.6", features = ["derive", "env", "wrap_help"] }
