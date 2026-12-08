@@ -6,6 +6,8 @@ members = [
     "crates/stafett-engine",
     "crates/stafett-mcp",
 ]
+# `cargo run` and `cargo build` without --workspace mean the CLI.
+default-members = ["crates/stafett"]
 
 [workspace.package]
 version = "0.0.1"
@@ -71,7 +73,6 @@ sha2 = "0.11"
 base64 = "0.23"
 rand = "0.10"
 url = "2.5"
-uuid = { version = "1.29", features = ["v4"] }
 
 # MCP (server side, stdio and streamable HTTP)
 rmcp = { version = "3.12", default-features = false, features = ["server", "macros", "transport-streamable-http-server", "transport-io"] }
@@ -85,6 +86,8 @@ jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_r
 azure_core = "1"
 azure_identity = "1"
 azure_security_keyvault_secrets = "1"
+# The markitdown child's address-space limit and the server's non-dumpable flag (Linux).
+libc = "0.2"
 
 # Tests
 tempfile = "3"

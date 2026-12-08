@@ -6,12 +6,10 @@ Guidance for Claude Code (and other agents) working in this repository.
 
 `stafett` (Swedish for relay race) is a shared memory for AI harnesses: Claude, ChatGPT (Dot,
 Codex), Gemini, Microsoft Copilot, GitHub Copilot and others store context, instructions and
-memories in one place and recall them from any harness. Planned shape: a hosted MCP server like
-pidge's (`../pidge/`), memories as Markdown in Azure Blob Storage, AI curation (merging, conflict
-resolution) via Ailloy, and provenance on every memory without per-agent silos.
-
-**Status:** 0.0.1 reserved the name; it ships only the template plumbing (`ai`, completions, update
-checker, banner). The memory design and features come next.
+memories in one place and recall them from any harness. It augments a harness's own memory, never
+replaces it. Hosted as an MCP server like pidge's (`../pidge/`) at https://stafett.mklab.se/mcp;
+memories are Markdown files in skill format (SKILL.md-style frontmatter) in Azure Blob Storage, one
+folder per user. The design is `docs/superpowers/specs/2026-12-08-stafett-design.md`.
 
 ## Template lineage
 
@@ -35,26 +33,41 @@ back to the GitHub URL if the sibling directory isn't present.
 
 ## Architecture
 
-A two-crate Cargo workspace:
+A four-crate Cargo workspace (`default-members` is the CLI, so `cargo run` runs `stafett`):
 
-- `crates/stafett/`: the CLI binary.
-  - `main.rs`: `#[tokio::main]`; sets up logging, dynamic-completion env, the `--no-color` override,
-    and spawns the background update check, then calls `Cli::run`.
-  - `cli.rs`: clap-derive `Cli`, `Commands`, `AiCommands`, `Shell`; `Cli::run` dispatches. The
-    no-subcommand (`None`) arm prints the banner and a "coming soon" note until the memory commands
-    land. `--help`/`-h` still work via clap.
-  - `commands/`: one module per command (`ai`, `completion`). Add new commands here.
-  - `banner.rs`: ASCII block-letter banner + version line.
-  - `update.rs`: polls crates.io, caches the result for 24h in `paths::cache_dir()`, notifies on a
-    newer version.
 - `crates/stafett-core/`: framework-agnostic library (no clap/tokio).
-  - `config.rs`: YAML `Config` in `paths::config_dir()`, a reusable starting point (unused so far).
-  - `paths.rs`: where the tool keeps files. Linux and macOS share the XDG layout, same as Ailloy:
-    `$XDG_CONFIG_HOME/<tool>` or `~/.config/<tool>`, `$XDG_CACHE_HOME/<tool>` or
-    `~/.cache/<tool>`. Windows uses its native `%APPDATA%` / `%LOCALAPPDATA%`. Every MKLab tool
-    follows this; never call `dirs::config_dir()`/`dirs::cache_dir()` directly (on macOS those
-    are `~/Library/...`).
-  - `error.rs`: `thiserror` `Error` enum + `Result` alias.
+  - `memory.rs`: the memory file. `Front` (frontmatter: name, description, kind, due, repeat,
+    notice_days, expires, verbatim, detail, links, aliases, created, updated), the body, and the
+    `## Change log` appendix (`LogLine`, at most 50 kept). `Memory::parse`/`render`/`record`,
+    `for_harness(with_log)`, `valid_name`, `slugify`.
+  - `mask.rs`: `mask_secrets` masks passwords, keys, tokens and Luhn-valid card numbers. Every write
+    goes through it.
+  - `store.rs`: the `MemoryStore` async trait (`list`/`get`/`put` with `Cond::IfMatch`/`IfNoneMatch`
+    ETags/`delete`) and `DirStore` (a local folder).
+  - `config.rs` (`router_node`, `curator_node`, `memory_dir`), `paths.rs` (XDG; `memory_dir()`
+    honours `STAFETT_MEMORY_DIR`), `error.rs`.
+- `crates/stafett-engine/`: the operations, shared by the CLI and the hosted server.
+  - `lib.rs`: `Engine` (store, `Ai`, clock, optional `Converter` for documents, a write mutex) and
+    `Engine::run(op, args)`.
+  - `ops.rs`: `checkin`, `recall`, `remember`, `forget`, `log`, `list`, `reorganize`, with JSON
+    schemas in `OPS`. Every answer starts with the due-reminders block. `reorganize_if_due` runs in
+    the background after 20 changes.
+  - `index.rs`: `_index.json` (a cache, rebuilt from the files when missing or corrupt), aliases,
+    reading, conditional writes, `archive/` (nothing is hard deleted).
+  - `router.rs`: Decision-1.1 yes/no per memory description (batches of 40, threshold 0.5), with a
+    keyword fallback when there is no AI.
+  - `curator.rs`: the curator prompt, its JSON plan (`create`/`update`/`archive`, `rename_from`,
+    `aliases`, `tell_user`) and `apply`, which validates it and never rewrites verbatim bodies.
+  - `reminders.rs`: what is due, yearly/monthly/weekly roll-over, fading expiry.
+  - `ai.rs`: `Ai` (router via the `eval` capability, curator via `chat`), node defaults.
+  - `playbook.rs`: the MCP instructions and `stafett skill` text. `mcp.rs` (feature `mcp`): the rmcp
+    `StafettServer<S: EngineSource>`.
+- `crates/stafett/`: the CLI. `commands/memory.rs` wires the operations to a local `DirStore`, the
+  `markitdown` converter and `mcp serve` (stdio). `commands/ai.rs`: Ailloy (`eval`, `chat`).
+- `crates/stafett-mcp/` (`publish = false`): the hosted server, ported from pidge-mcp: its own OAuth
+  2.1 server (Microsoft sign-in, allowlist, PKCE, rotating refresh tokens), a Blob `MemoryStore`
+  per user (managed identity), a per-user engine cache. Deployed by `deploy/azure` and the deploy
+  job in `release.yml`.
 
 ## Adding a command
 
@@ -66,7 +79,8 @@ A two-crate Cargo workspace:
 
 `commands/ai.rs` wraps [Ailloy](https://crates.io/crates/ailloy) via its `config_tui` helpers and the
 shared global config (`~/.config/ailloy/config.yaml`). To call a model from a command, use
-`ailloy::Client`. The capability list is the `CAPABILITIES` const in `ai.rs` (`["chat"]`).
+`ailloy::Client`. The capability list is the `CAPABILITIES` const in `ai.rs` (`["eval", "chat"]`): the
+router uses `eval` (Decision-1.1), the curator `chat` (gpt-6.2-sol).
 
 ## Conventions
 

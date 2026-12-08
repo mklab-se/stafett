@@ -11,8 +11,8 @@
 <!-- "What's new" callout: keep it right after the badges and refresh it on every minor/major
      release (version and a one-line summary of the headline changes). Only link CHANGELOG.md. -->
 <p align="center">
-  <strong>stafett 0.0.1</strong> is here: the name is claimed, and the shared memory for your AI
-  harnesses is on its way.<br>
+  <strong>stafett 0.1</strong> is here: one shared memory for Claude, ChatGPT, Gemini and Copilot,
+  hosted as an MCP server with Microsoft sign-in, curated by AI.<br>
   <a href="CHANGELOG.md"><strong>What's new</strong></a>
 </p>
 
@@ -23,42 +23,76 @@ the baton to the next. Here the runners are Claude, ChatGPT (Dot, Codex), Gemini
 GitHub Copilot and whatever comes next, and the baton is what you have been doing and how you want
 things done.
 
-Today each harness remembers only what happened inside it. Agree on how to do the bookkeeping with
-one, and the next one has no idea. Read your mail with one, and the one on your laptop an hour later
-cannot pick up where it left off. Stafett is one memory that all of them write to and recall from.
+Each harness remembers only what happened inside it. Agree on how to do the bookkeeping with one,
+and the next one has no idea. Read your mail with one, and the one on your laptop an hour later
+cannot pick up where it left off. Stafett is the shared place they hand things to each other. It
+does **not** replace a harness's own memory: each keeps its own, and only what another assistant
+should know crosses over.
 
-> **Status:** 0.0.1 only reserves the name and ships the shared plumbing. The memory service itself
-> is being designed now.
+## How it works
 
-### Planned
+- **Memories in skill format.** Each memory is a Markdown file with SKILL.md-style frontmatter: a
+  `name`, a "Use when ..." `description`, and Stafett's own fields (`kind`, `due`, `links`, ...). The
+  body is always the coherent current truth; a change log at the end records which harness did what,
+  when, and why.
+- **Three kinds.** `lasting` (agreements, preferences, how things are done), `fading` (what happened,
+  open threads, hand-offs; fades after about two weeks) and `reminder` (shown to you unasked, on a
+  date, yearly if you like, or in a situation).
+- **A decision model routes.** Every call carries the harness's intent. Microsoft Decision-1.1
+  (through [Ailloy](https://crates.io/crates/ailloy)) reads the descriptions and says which memories
+  that intent needs, and "none" is a fine answer.
+- **A language model curates.** GPT-6.2 Sol files new information where it belongs, merges near
+  duplicates (newest wins), takes back what you don't want shared, and restructures everything when
+  the structure stops fitting (it also does so on its own every 20 changes). Old names keep working.
+- **Documents verbatim.** A whole contract can be kept as a detail memory that is linked from its
+  summary and never rewritten.
+- **Secrets stay out.** Passwords, keys, tokens and card numbers are masked before anything is
+  written.
+- **Yours only.** The hosted server signs you in with Microsoft (its own OAuth 2.1 server, like
+  [pidge](https://github.com/mklab-se/pidge)), lets only allowlisted addresses in, and keeps every
+  user's memories apart.
 
-- A hosted **MCP server** (like [pidge](https://github.com/mklab-se/pidge)'s) that any harness can
-  connect to, with tools to store memories, recall the right context and report what a session did
-- Memories as **Markdown files in Azure Blob Storage**, created, refined, merged and retired as new
-  information arrives
-- **AI-curated memory** via [Ailloy](https://crates.io/crates/ailloy): near-duplicates from different
-  harnesses are merged into one memory, and when they conflict the newest is taken as the likely truth
-- **Provenance without silos**: every memory records which harness, session and time it came from,
-  but memories are shared, never kept per agent
-- **Hand-offs**: a harness can see what another one was doing ("you worked on mail with Dot this
-  morning, and there is now a reply from XYZ") and offer to continue
+## The tools a harness gets
 
-### Already in place
+| Tool | What it does |
+|---|---|
+| `checkin` | Start of a conversation: due reminders, recent hand-offs from other harnesses, memories that fit. |
+| `recall` | The memories an intent needs (or the named ones), in full; `details` follows links to documents, `log` adds who did what. |
+| `remember` | Share something; Stafett files it and gives the one line to tell you. |
+| `forget` | Archive memories, or remove a described piece of information. |
+| `log` | Who did what, newest first. |
+| `list` | Every memory by name, kind and description. |
+| `reorganize` | Restructure everything now. |
 
-- 🤖 An `ai` command backed by [**Ailloy**](https://crates.io/crates/ailloy), MKLab's shared AI config
-- 🐚 Static **and** dynamic shell completions
-- 🔔 A background **crates.io update checker** (`STAFETT_NO_UPDATE_CHECK=1` turns it off)
-- 🍺 Releases to **crates.io**, **GitHub Releases** (with SBOMs) and **Homebrew**
+Connecting each harness: [docs/connect.md](docs/connect.md). The design:
+[docs/superpowers/specs/2026-12-08-stafett-design.md](docs/superpowers/specs/2026-12-08-stafett-design.md).
+
+## The CLI
+
+The same operations on a local memory folder (`~/.local/share/stafett/memories`, or
+`STAFETT_MEMORY_DIR`), plus a local stdio MCP server:
+
+```sh
+stafett checkin "monthly bookkeeping"                      # what's due and what fits
+stafett remember "Reports group transactions by VAT code" -i "bookkeeping format"
+stafett remember --file lease.pdf --title "Car lease contract" "Lease from XYZ Bil, signed"
+stafett recall "car lease" --details                       # read in full, with documents
+stafett forget --what "the insurance excess"               # take something back
+stafett log                                                # who did what
+stafett mcp serve                                          # stdio MCP for local clients
+stafett skill                                              # the SKILL.md for harnesses
+```
+
+Settings (all optional) go in `~/.config/stafett/config.yaml`: `router_node`, `curator_node`
+(Ailloy node ids) and `memory_dir`.
 
 ## Build & run
 
 ```sh
-cargo run                    # banner and status
-cargo run -- --help          # show the CLI help
-cargo run -- version         # banner + version
-cargo run -- ai              # AI status (via Ailloy)
-cargo run -- completion zsh  # generate a zsh completion script
-cargo test --workspace       # run the unit tests
+cargo run                    # banner and where the memories are
+cargo run -- --help          # the commands
+cargo test --workspace       # the tests
+cargo run -p stafett-mcp     # the hosted server, locally (see crates/stafett-mcp)
 ```
 
 ### Install
@@ -77,8 +111,12 @@ stafett ai test     # send a test message
 stafett ai enable   # / disable: toggle AI for this tool
 ```
 
-To call a model from your own commands, use `ailloy::Client`; see `crates/stafett/src/commands/ai.rs`
-for where the integration lives.
+Stafett uses two capabilities: `eval` for the router (it prefers the node
+`microsoft-foundry/Decision-1.1`) and `chat` for the curator (it prefers
+`microsoft-foundry/gpt-6.2-sol`), falling back to your defaults. Without AI the CLI still works:
+keyword routing, and new information is filed as is until a curator run tidies it up. The hosted
+server has its own Ailloy config (`STAFETT_MCP_AI_CONFIG`), reaching Foundry with its managed
+identity.
 
 ## Releasing
 
@@ -114,9 +152,10 @@ cargo clippy --workspace --all-targets -- -D warnings   # lint (matches CI)
 cargo test --workspace       # test
 ```
 
-The CLI lives in `crates/stafett` and reusable logic in `crates/stafett-core`. To add a
-command: declare it in `cli.rs` (`Commands` enum), add a module under `commands/`, and wire the
-dispatch arm in `Cli::run`. See [CLAUDE.md](CLAUDE.md) for the architecture in more detail.
+Four crates: `stafett-core` (the memory format, masking, storage seam), `stafett-engine` (the
+operations, router, curator and MCP server handler), `stafett` (the CLI) and `stafett-mcp` (the
+hosted server, deployed to Azure Container Apps from `deploy/azure`). See [CLAUDE.md](CLAUDE.md) for
+the architecture in more detail.
 
 ## License
 
