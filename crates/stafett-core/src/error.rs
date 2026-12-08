@@ -20,6 +20,10 @@ pub enum Error {
     #[error("config error: {0}")]
     Config(String),
 
+    /// A memory file is not in the expected format.
+    #[error("memory format: {0}")]
+    Format(String),
+
     /// The platform did not expose a config directory.
     #[error("could not determine the configuration directory")]
     NoConfigDir,

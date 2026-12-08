@@ -3,6 +3,8 @@ resolver = "2"
 members = [
     "crates/stafett",
     "crates/stafett-core",
+    "crates/stafett-engine",
+    "crates/stafett-mcp",
 ]
 
 [workspace.package]
@@ -16,6 +18,7 @@ rust-version = "1.88"
 [workspace.dependencies]
 # Internal crates
 stafett-core = { version = "0.0.1", path = "crates/stafett-core" }
+stafett-engine = { version = "0.0.1", path = "crates/stafett-engine" }
 
 # CLI
 clap = { version = "4.6", features = ["derive", "env", "wrap_help"] }
@@ -57,3 +60,34 @@ dirs = "7.0"
 
 # AI
 ailloy = { version = "4.0", default-features = false, features = ["config-tui"] }
+
+# Async traits that stay object-safe (`Arc<dyn MemoryStore>`)
+async-trait = "0.1"
+futures = "0.3"
+
+# Text
+regex = "1.13"
+sha2 = "0.11"
+base64 = "0.23"
+rand = "0.10"
+url = "2.5"
+uuid = { version = "1.29", features = ["v4"] }
+
+# MCP (server side, stdio and streamable HTTP)
+rmcp = { version = "3.12", default-features = false, features = ["server", "macros", "transport-streamable-http-server", "transport-io"] }
+
+# Hosted server
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "form", "query", "matched-path"] }
+http = "1"
+tower-http = { version = "0.7", features = ["trace", "cors"] }
+tokio-util = "0.7"
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
+azure_core = "1"
+azure_identity = "1"
+azure_security_keyvault_secrets = "1"
+
+# Tests
+tempfile = "3"
+wiremock = "0.6"
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

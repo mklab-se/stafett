@@ -1,0 +1,31 @@
+[package]
+name = "stafett-engine"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "The operations behind stafett: check-in, recall, remember, forget, log and reorganize, with an AI router and curator"
+
+[features]
+default = ["mcp"]
+# The rmcp server handler shared by `stafett mcp serve` and the hosted server.
+mcp = ["dep:rmcp"]
+
+[dependencies]
+stafett-core.workspace = true
+ailloy.workspace = true
+async-trait.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+base64.workspace = true
+futures.workspace = true
+rmcp = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
