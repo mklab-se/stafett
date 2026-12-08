@@ -145,6 +145,8 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: artifacts
+          # Only the release archives and SBOMs, not the image job's build record.
+          pattern: stafett-*
           merge-multiple: true
 
       - name: Create release
@@ -306,6 +308,8 @@ jobs:
 
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: false
         with:
           context: .
           file: deploy/azure/Dockerfile
