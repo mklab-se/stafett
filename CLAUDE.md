@@ -84,9 +84,9 @@ router uses `eval` (Decision-1.1), the curator `chat` (gpt-6.2-sol).
 
 ## Conventions
 
-- Edition 2024, MSRV 1.88 (`[workspace.package]`; set by Ailloy, 1.88 since 2.x and still in 3.0).
+- Edition 2024, MSRV 1.89 (`[workspace.package]`; set by Ailloy, 1.89 since 4.0).
 - All deps are declared in the root `[workspace.dependencies]` and inherited with `.workspace = true`.
-  Current majors: clap 4.6, tokio 1.54, colored 3, dirs 7, thiserror 2, ailloy 4.0, reqwest 0.13.
+  Current majors: clap 4.6, tokio 1.54, colored 3, dirs 7, thiserror 2, ailloy 5.0, reqwest 0.13.
   YAML is `serde_norway` 0.9, the maintained drop-in fork of the deprecated `serde_yaml`
   (chosen fleet-wide 2026-10-07).
 - Building from source on Windows needs NASM and CMake on `PATH`, because `aws-lc-rs`

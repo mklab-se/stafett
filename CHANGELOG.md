@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Ailloy 5.0.1. `stafett ai config` asks plain questions, one line at a time, instead of opening a
+  full-screen dashboard
+- Minimum supported Rust version is 1.89 (was 1.88), as Ailloy requires
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

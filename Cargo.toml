@@ -15,7 +15,7 @@ edition = "2024"
 authors = ["Kristofer Liljeblad <kristofer@mklab.se>"]
 license = "MIT"
 repository = "https://github.com/mklab-se/stafett"
-rust-version = "1.88"
+rust-version = "1.89"
 
 [workspace.dependencies]
 # Internal crates
@@ -61,7 +61,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "serd
 dirs = "7.0"
 
 # AI
-ailloy = { version = "4.0", default-features = false, features = ["config-tui"] }
+ailloy = { version = "5.0.1", default-features = false, features = ["config-tui"] }
 
 # Async traits that stay object-safe (`Arc<dyn MemoryStore>`)
 async-trait = "0.1"
