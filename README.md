@@ -11,8 +11,9 @@
 <!-- "What's new" callout: keep it right after the badges and refresh it on every minor/major
      release (version and a one-line summary of the headline changes). Only link CHANGELOG.md. -->
 <p align="center">
-  <strong>stafett 0.1</strong> is here: one shared memory for Claude, ChatGPT, Gemini and Copilot,
-  hosted as an MCP server with Microsoft sign-in, curated by AI.<br>
+  <strong>stafett 0.2</strong> is here: one shared memory for Claude, ChatGPT, Gemini and Copilot,
+  hosted as an MCP server with Microsoft sign-in, curated by AI.
+  <code>stafett ai config</code> is now a few plain questions.<br>
   <a href="CHANGELOG.md"><strong>What's new</strong></a>
 </p>
 
